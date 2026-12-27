@@ -36,6 +36,69 @@
             }
         }
     </script>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            /* הסתרת אלמנטים לא רלוונטיים להדפסה */
+            #searchInput,
+            #clearSearchBtn,
+            #filterBar,
+            #viewCardsBtn,
+            #viewTableBtn,
+            #printBtn,
+            .print-hide {
+                display: none !important;
+            }
+            /* שמירה על ריווח ופריסה נוחה לאורך */
+            header {
+                box-shadow: none !important;
+            }
+            header > div:last-child {
+                padding-top: 12px !important;
+                padding-bottom: 12px !important;
+            }
+            main {
+                padding-top: 12px !important;
+                padding-bottom: 0 !important;
+                max-width: 100% !important;
+            }
+            /* 2 עמודות נוחות לכרטיסיות בהדפסת A4 לאורך */
+            #cardsView .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+            }
+            /* מניעת חיתוך כרטיסייה בין שני עמודים */
+            article {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                box-shadow: none !important;
+                padding: 12px !important;
+            }
+            /* התאמת הטבלה השבועית לרוחב A4 לאורך ללא גלילה */
+            #tableView .overflow-x-auto {
+                overflow: visible !important;
+            }
+            #tableView table {
+                min-width: 0 !important;
+                width: 100% !important;
+                table-layout: fixed;
+                font-size: 10px;
+            }
+            #tableView th,
+            #tableView td {
+                padding: 4px !important;
+            }
+        }
+    </style>
 </head>
 <body class="bg-cream text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-gold/30 selection:text-navy-dark">
 
@@ -60,7 +123,7 @@
                 </div>
 
                 <!-- Search -->
-                <div class="relative w-full md:w-80">
+                <div class="relative w-full md:w-80 print-hide">
                     <input
                         type="text"
                         id="searchInput"
@@ -83,32 +146,46 @@
     <!-- Main Controls & Content -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         
-        <!-- Filter Bar & View Toggle -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 sm:mb-8">
+        <!-- Filter Bar, View Toggle & Print -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 sm:mb-8 print-hide">
             <!-- Tag Filter Pills -->
             <div id="filterBar" class="flex flex-wrap items-center gap-2" role="group" aria-label="סינון לפי קהל יעד">
                 <!-- Populated dynamically by JS -->
             </div>
 
-            <!-- View Toggle -->
-            <div class="inline-flex bg-white border border-slate-200 rounded-xl p-1 shadow-sm self-start lg:self-auto shrink-0">
+            <!-- View Toggle & Print Button -->
+            <div class="flex flex-wrap items-center gap-2.5 self-start lg:self-auto shrink-0">
+                <div class="inline-flex bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
+                    <button
+                        id="viewCardsBtn"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                        <span>תצוגת כרטיסיות</span>
+                    </button>
+                    <button
+                        id="viewTableBtn"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        <span>טבלה שבועית</span>
+                    </button>
+                </div>
+
                 <button
-                    id="viewCardsBtn"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition"
+                    id="printBtn"
+                    type="button"
+                    onclick="window.print()"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-sm font-semibold shadow-sm transition print-hide"
                 >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    <svg class="w-4 h-4 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                     </svg>
-                    <span>תצוגת כרטיסיות</span>
-                </button>
-                <button
-                    id="viewTableBtn"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition"
-                >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                    <span>טבלה שבועית</span>
+                    <span>הדפס (A4 לאורך)</span>
                 </button>
             </div>
         </div>
