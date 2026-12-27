@@ -312,6 +312,20 @@
                 .replace(/'/g, "&#039;");
         }
 
+        // מחלץ את השעה הראשונה שמופיעה בטקסט והופך אותה לדקות לצורך מיון כרונולוגי
+        function getTimeValue(timeStr) {
+            if (!timeStr) return 9999;
+            const match = String(timeStr).match(/(\d{1,2}):(\d{2})/);
+            if (!match) return 9998; // שיעורים בלי שעה מדויקת יופיעו בסוף
+            const hours = parseInt(match[1], 10);
+            const minutes = parseInt(match[2], 10);
+            return hours * 60 + minutes;
+        }
+
+        function sortByTime(items) {
+            return [...items].sort((a, b) => getTimeValue(a.time) - getTimeValue(b.time));
+        }
+
         function parseCSV(csvText) {
             const rows = [];
             let row = [];
@@ -529,7 +543,7 @@
             ];
 
             container.innerHTML = daysToShow.map(day => {
-                const items = grouped[day];
+                const items = sortByTime(grouped[day]);
                 return `
                     <div>
                         <div class="flex items-center gap-3 mb-4">
@@ -560,7 +574,7 @@
             const byDay = {};
             let maxRows = 0;
             DAYS_ORDER.forEach(day => {
-                byDay[day] = filtered.filter(item => item.day === day);
+                byDay[day] = sortByTime(filtered.filter(item => item.day === day));
                 if (byDay[day].length > maxRows) maxRows = byDay[day].length;
             });
 
